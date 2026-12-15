@@ -187,15 +187,25 @@ export const PORTFOLIO = {
 
   experience: [
     {
+      period: '2025 — Now',
+      role: 'Core Protocol Contributor',
+      company: 'Gean Labs',
+      location: 'Remote',
+      summary: 'Research and development of gean, a Lean Ethereum Consensus Client written in Go.',
+      highlights: [
+        'Contributing to the research and development of gean — a Lean Ethereum Consensus Client written in Go.',
+        'Working on lean Ethereum consensus specifications, post-quantum cryptography primitives, and Go systems performance.'
+      ]
+    },
+    {
       period: '2024 — Now',
       role: 'Software Engineer',
       company: 'Blockfuse Labs',
       location: 'Jos, Nigeria',
-      summary: 'Architecting backend systems, decentralized applications, and Ethereum consensus tooling.',
+      summary: 'Architecting backend systems, decentralized applications, and Web3 developer tooling.',
       highlights: [
         'Architected and refactored multiple codebases—including new components in Rust—to improve scalability, maintainability, and performance across critical backend and decentralized systems.',
         'Developed and deployed RESTful APIs and blockchain-integrated applications using Node.js and Solidity for decentralized features and authentication flows.',
-        'Contributed to the research and development of gean, a Lean Ethereum Consensus Client written in Go.',
         'Built full-stack decentralized applications and developer tooling across the Ethereum and Web3 ecosystem.'
       ]
     },

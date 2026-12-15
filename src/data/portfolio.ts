@@ -19,6 +19,13 @@ export interface ExperienceItem {
   highlights: string[];
 }
 
+export interface EducationItem {
+  period: string;
+  degree: string;
+  school: string;
+  location: string;
+}
+
 export interface BlogPost {
   id: string;
   date: string;
@@ -180,45 +187,86 @@ export const PORTFOLIO = {
 
   experience: [
     {
-      period: 'Current',
-      role: 'Core Protocol Contributor',
-      company: 'geanlabs',
-      location: 'Remote',
-      summary: 'Core contributor to gean, a lean Ethereum consensus client written in Go.',
-      highlights: [
-        'Contributing to lean Ethereum consensus infrastructure designed for lightweight node operation.',
-        'Working on consensus specifications, post-quantum cryptography primitives, and Go systems performance.'
-      ]
-    },
-    {
-      period: 'Current',
-      role: 'Software & Web3 Engineer',
+      period: '2024 — Now',
+      role: 'Software Engineer',
       company: 'Blockfuse Labs',
       location: 'Jos, Nigeria',
-      summary: 'Building Web3 products, smart contracts, and developer infrastructure.',
+      summary: 'Architecting backend systems, decentralized applications, and Ethereum consensus tooling.',
       highlights: [
-        'Shipping production smart contracts, backend services, and developer tooling across EVM and multi-chain ecosystems.',
-        'Collaborating on open-source blockchain protocols and mentoring builders across the local Web3 engineering community.'
+        'Architected and refactored multiple codebases—including new components in Rust—to improve scalability, maintainability, and performance across critical backend and decentralized systems.',
+        'Developed and deployed RESTful APIs and blockchain-integrated applications using Node.js and Solidity for decentralized features and authentication flows.',
+        'Contributed to the research and development of gean, a Lean Ethereum Consensus Client written in Go.',
+        'Built full-stack decentralized applications and developer tooling across the Ethereum and Web3 ecosystem.'
       ]
     },
     {
-      period: '6+ Years',
-      role: 'Full-Stack & Open Source Engineer',
-      company: 'Independent & Open Source',
-      location: 'Nigeria',
-      summary: 'Shipping production backend systems, indexers, DeFi protocols, and CLI tools.',
+      period: '2024 — 2025',
+      role: 'Backend Engineer',
+      company: 'STIM APP',
+      location: 'Remote',
+      summary: 'Performance optimization, backend refactoring, and server telemetry.',
       highlights: [
-        'Built open-source systems tools and indexers in Rust and Go including Spectra, portwatch, and libp2p_chat.',
-        'Developed decentralized applications and payment infrastructure across Ethereum, Solana, Stellar, and Starknet.'
+        'Refactored the existing codebase to improve speed and efficiency, delivering measurable performance gains in production.',
+        'Implemented server administration and maintenance protocols with continuous monitoring of CPU, memory, and network traffic metrics.'
+      ]
+    },
+    {
+      period: '2021 — 2024',
+      role: 'Software Engineer / Server Administrator',
+      company: 'Highlifeng Media',
+      location: 'Abuja, Nigeria',
+      summary: 'Server infrastructure management and large-scale web application development.',
+      highlights: [
+        'Managed and maintained server infrastructure, conducting health checks and diagnostics to resolve network and performance bottlenecks.',
+        'Developed web applications and custom plugins interfacing with a large-scale WordPress platform to improve functionality and scalability.'
+      ]
+    },
+    {
+      period: '2021 — 2024',
+      role: 'Software Engineer',
+      company: 'Corestream Networks & Robotics',
+      location: 'Jos, Nigeria',
+      summary: 'Delivered scalable client applications with robust backend architectures.',
+      highlights: [
+        'Collaborated with engineering teams to design and ship scalable backend services and client applications.'
+      ]
+    },
+    {
+      period: '2020 — 2025',
+      role: 'C.T.O & Software Engineer',
+      company: 'Giffi Tech Ltd',
+      location: 'Jos, Nigeria',
+      summary: 'Technical leadership, architecture decisions, and quality assurance.',
+      highlights: [
+        'Oversaw technology strategy and product development, evaluating and adopting new tooling to improve reliability and usability.'
+      ]
+    },
+    {
+      period: '2017 — 2018',
+      role: 'Web Developer',
+      company: 'AHEAD-NG',
+      location: 'Jos, Nigeria',
+      summary: 'Frontend development and custom WordPress engineering.',
+      highlights: [
+        'Built web pages in HTML, CSS, and JavaScript and developed a custom WordPress theme and plugins for the organization.'
       ]
     }
   ] as ExperienceItem[],
 
+  education: [
+    {
+      period: '2019 — 2025',
+      degree: 'B.Sc. Computer Science',
+      school: 'University of Jos',
+      location: 'Jos, Nigeria'
+    }
+  ] as EducationItem[],
+
   skills: [
-    { label: 'Languages', value: 'Go, Rust, Solidity, TypeScript, PHP, Python' },
-    { label: 'Protocol', value: 'Ethereum, Solana, Stellar, Starknet, Foundry, Hardhat, libp2p' },
-    { label: 'Web & API', value: 'Node.js, NestJS, React, Next.js, Astro' },
-    { label: 'Infra', value: 'PostgreSQL, MongoDB, Docker, Linux, Git' }
+    { label: 'Systems & Backend', value: 'Rust, Go, Solidity, TypeScript, JavaScript, Python, PHP, Node.js, NestJS, Laravel' },
+    { label: 'Blockchain & Protocols', value: 'Ethereum, Solana, Stellar, Starknet, Foundry, Hardhat, libp2p, dApps' },
+    { label: 'Infrastructure', value: 'RESTful APIs, Linux (Ubuntu, CentOS, RockyLinux), Docker, Performance & Scalability' },
+    { label: 'Databases', value: 'PostgreSQL, MySQL, MongoDB' }
   ],
 
   writing: [
@@ -260,6 +308,7 @@ export const PORTFOLIO = {
 
   socials: [
     { label: 'GitHub', handle: 'Cyberking99', url: 'https://github.com/Cyberking99' },
+    { label: 'LinkedIn', handle: '/in/itzkingkc', url: 'https://linkedin.com/in/itzkingkc' },
     { label: 'X', handle: '@0xkingkc', url: 'https://x.com/0xkingkc' },
     { label: 'geanlabs', handle: 'github.com/geanlabs', url: 'https://github.com/geanlabs' },
     { label: 'Blockfuse Labs', handle: 'github.com/blockfuselabs', url: 'https://github.com/blockfuselabs' }

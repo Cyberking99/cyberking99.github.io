@@ -2,7 +2,7 @@
 import BaseLayout from '../layouts/BaseLayout.astro';
 import { PORTFOLIO } from '../data/portfolio';
 
-const { profile, experience, skills } = PORTFOLIO;
+const { profile, experience, education, skills } = PORTFOLIO;
 ---
 
 <BaseLayout title={`Experience | ${profile.name}`} currentPath="/experience">
@@ -24,6 +24,23 @@ const { profile, experience, skills } = PORTFOLIO;
                 {item.highlights.map((h) => <li>{h}</li>)}
               </ul>
             )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="education-heading">
+    <h2 class="section-heading" id="education-heading">Education</h2>
+    <ol class="exp-list">
+      {education.map((edu) => (
+        <li class="exp-item">
+          <span class="exp-period">{edu.period}</span>
+          <div>
+            <h3 class="exp-role">
+              {edu.degree} <span class="exp-company">— {edu.school}</span>
+            </h3>
+            <p class="exp-summary">{edu.location}</p>
           </div>
         </li>
       ))}

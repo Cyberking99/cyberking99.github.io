@@ -1,0 +1,340 @@
+---
+import { ClientRouter } from 'astro:transitions';
+import { PORTFOLIO } from '../data/portfolio';
+import '../styles/global.css';
+
+interface Props {
+  title: string;
+  description?: string;
+  currentPath: string;
+}
+
+const { title, description = `${PORTFOLIO.profile.name} — ${PORTFOLIO.profile.role}.`, currentPath } = Astro.props;
+const { profile, jazzTrack } = PORTFOLIO;
+
+const mainNav = [
+  { href: '/', label: 'Home' },
+  { href: '/about', label: 'About' },
+  { href: '/work', label: 'Work' },
+  { href: '/experience', label: 'Experience' },
+  { href: '/blog', label: 'Blog' }
+];
+
+const isCurrent = (href: string) =>
+  href === '/' ? currentPath === '/' : currentPath.startsWith(href);
+---
+
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <meta name="description" content={description} />
+    <title>{title}</title>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap"
+      rel="stylesheet"
+    />
+
+    <ClientRouter />
+
+    <!-- Persist dark/light theme cleanly across initial load and Astro ClientRouter swaps -->
+    <script is:inline>
+      (function () {
+        function getSavedTheme() {
+          try {
+            return localStorage.getItem('portfolio-theme') === 'light' ? 'light' : 'dark';
+          } catch {
+            return 'dark';
+          }
+        }
+
+        function applyTheme(theme) {
+          document.documentElement.dataset.theme = theme;
+          const isLight = theme === 'light';
+          document.querySelectorAll('[data-theme-toggle]').forEach((btn) => {
+            const label = isLight ? 'Dark mode' : 'Light mode';
+            if (!btn.classList.contains('mobile-icon-btn')) {
+              btn.textContent = label;
+            }
+            btn.setAttribute('aria-label', `Switch to ${label.toLowerCase()}`);
+            btn.setAttribute('title', `Switch to ${label.toLowerCase()}`);
+          });
+        }
+
+        applyTheme(getSavedTheme());
+
+        if (!window.__portfolioThemeBound) {
+          window.__portfolioThemeBound = true;
+
+          document.addEventListener('astro:before-swap', (event) => {
+            event.newDocument.documentElement.dataset.theme =
+              document.documentElement.dataset.theme || getSavedTheme();
+          });
+
+          document.addEventListener('astro:page-load', () => {
+            applyTheme(document.documentElement.dataset.theme || getSavedTheme());
+          });
+
+          document.addEventListener('click', (event) => {
+            const target = event.target;
+            const btn = target instanceof Element ? target.closest('[data-theme-toggle]') : null;
+            if (!btn) return;
+            const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
+            try {
+              localStorage.setItem('portfolio-theme', next);
+            } catch {}
+            applyTheme(next);
+          });
+        }
+      })();
+    </script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <!-- Persistent Audio Element (survives Astro page transitions seamlessly) -->
+    <audio id="jazz-audio" src={jazzTrack.src} loop preload="metadata" transition:persist="jazz-audio"></audio>
+
+    <!-- Fixed Desktop Left Sidebar -->
+    <aside class="desktop-nav" aria-label="Primary navigation">
+      <!-- Dark/Light mode toggle above Home -->
+      <div class="desktop-nav-top">
+        <button type="button" class="theme-toggle" data-theme-toggle aria-label="Switch to light mode">
+          Light mode
+        </button>
+      </div>
+
+      <!-- Main Page Links -->
+      <nav class="desktop-nav-links" aria-label="Pages">
+        {mainNav.map((item) => (
+          <a
+            href={item.href}
+            class="nav-link"
+            aria-current={isCurrent(item.href) ? 'page' : undefined}
+          >
+            {item.label}
+          </a>
+        ))}
+      </nav>
+
+      <!-- Bottom: Persistent Classical Jazz Player + Contact -->
+      <div class="desktop-nav-bottom">
+        <div
+          class="jazz-player"
+          id="sidebar-jazz-player"
+          data-playing="false"
+          transition:persist="jazz-player"
+        >
+          <div class="jazz-player-row">
+            <button
+              type="button"
+              class="jazz-play-btn"
+              data-jazz-toggle
+              aria-label={`Play ${jazzTrack.title}`}
+              title={`Play ${jazzTrack.title}`}
+            >
+              <svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <polygon points="6 4 20 12 6 20 6 4"></polygon>
+              </svg>
+              <svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+                <rect x="6" y="4" width="4" height="16"></rect>
+                <rect x="14" y="4" width="4" height="16"></rect>
+              </svg>
+            </button>
+            <div class="jazz-meta">
+              <span class="jazz-title">{jazzTrack.title}</span>
+              <span class="jazz-artist">{jazzTrack.artist}</span>
+            </div>
+          </div>
+
+          <div class="jazz-progress-row">
+            <div
+              class="jazz-bar"
+              id="jazz-bar"
+              role="progressbar"
+              aria-label="Jazz track progress"
+              aria-valuemin="0"
+              aria-valuemax="100"
+              aria-valuenow="0"
+            >
+              <div class="jazz-bar-fill" id="jazz-bar-fill"></div>
+            </div>
+            <span class="jazz-time" id="jazz-time">0:00</span>
+          </div>
+        </div>
+
+        <a
+          href="/contact"
+          class="nav-link"
+          aria-current={isCurrent('/contact') ? 'page' : undefined}
+        >
+          Contact
+        </a>
+      </div>
+    </aside>
+
+    <!-- Main Right Content Area -->
+    <div class="page-shell" id="top">
+      <header class="site-header">
+        <div class="identity">
+          <a href="/" class="identity-name">{profile.name}</a>
+          <p class="identity-role">{profile.role} · {profile.location}</p>
+        </div>
+
+        <div class="mobile-controls">
+          <button
+            type="button"
+            class="mobile-icon-btn"
+            data-jazz-toggle
+            aria-label={`Play ${jazzTrack.title}`}
+            title={`Play ${jazzTrack.title}`}
+          >
+            ♪
+          </button>
+
+          <button
+            type="button"
+            class="mobile-icon-btn"
+            data-theme-toggle
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+          >
+            <span class="theme-dot" aria-hidden="true"></span>
+          </button>
+
+          <details class="mobile-nav" id="mobile-nav">
+            <summary aria-label="Toggle navigation menu">
+              <span></span><span></span><span></span>
+            </summary>
+            <nav aria-label="Mobile navigation">
+              {mainNav.map((item) => (
+                <a href={item.href} aria-current={isCurrent(item.href) ? 'page' : undefined}>
+                  {item.label}
+                </a>
+              ))}
+              <a href="/contact" aria-current={isCurrent('/contact') ? 'page' : undefined}>
+                Contact
+              </a>
+            </nav>
+          </details>
+        </div>
+      </header>
+
+      <main id="main">
+        <slot />
+      </main>
+
+      <footer class="site-footer">
+        <span>&copy; {new Date().getFullYear()} {profile.name}</span>
+        {currentPath === '/contact' ? (
+          <a href="/" class="subtle-link">← Home</a>
+        ) : (
+          <a href="/contact" class="subtle-link">Contact →</a>
+        )}
+      </footer>
+    </div>
+
+    <!-- Global Jazz Player & Mobile Menu Script (persists cleanly across ClientRouter swaps) -->
+    <script is:inline>
+      (function () {
+        function fmt(sec) {
+          if (!Number.isFinite(sec)) return '0:00';
+          const s = Math.floor(sec);
+          const m = Math.floor(s / 60);
+          const r = s % 60;
+          return `${m}:${r < 10 ? '0' : ''}${r}`;
+        }
+
+        function syncPlayerUI() {
+          const audio = document.getElementById('jazz-audio');
+          const player = document.getElementById('sidebar-jazz-player');
+          const fill = document.getElementById('jazz-bar-fill');
+          const bar = document.getElementById('jazz-bar');
+          const timeEl = document.getElementById('jazz-time');
+          if (!audio) return;
+
+          const playing = !audio.paused;
+          if (player) player.dataset.playing = String(playing);
+
+          document.querySelectorAll('[data-jazz-toggle]').forEach((btn) => {
+            btn.setAttribute('aria-label', playing ? 'Pause classical jazz' : 'Play classical jazz');
+            btn.setAttribute('title', playing ? 'Pause classical jazz' : 'Play classical jazz');
+            if (btn.classList.contains('mobile-icon-btn')) {
+              btn.textContent = playing ? '❚❚' : '♪';
+            }
+          });
+
+          if (fill && bar && timeEl) {
+            const dur = audio.duration || 0;
+            const cur = audio.currentTime || 0;
+            const pct = dur > 0 ? Math.min(100, (cur / dur) * 100) : 0;
+            fill.style.width = `${pct}%`;
+            bar.setAttribute('aria-valuenow', String(Math.round(pct)));
+            timeEl.textContent = fmt(cur);
+          }
+        }
+
+        if (!window.__jazzPlayerBound) {
+          window.__jazzPlayerBound = true;
+
+          document.addEventListener('click', (event) => {
+            const target = event.target;
+            if (!(target instanceof Element)) return;
+
+            const toggleBtn = target.closest('[data-jazz-toggle]');
+            if (toggleBtn) {
+              const audio = document.getElementById('jazz-audio');
+              if (!audio) return;
+              if (audio.paused) {
+                audio.volume = 0.45;
+                audio.play().catch(() => {});
+              } else {
+                audio.pause();
+              }
+              syncPlayerUI();
+              return;
+            }
+
+            const bar = target.closest('#jazz-bar');
+            if (bar) {
+              const audio = document.getElementById('jazz-audio');
+              if (!audio || !audio.duration) return;
+              const rect = bar.getBoundingClientRect();
+              const ratio = Math.max(0, Math.min(1, (event.clientX - rect.left) / rect.width));
+              audio.currentTime = ratio * audio.duration;
+              syncPlayerUI();
+              return;
+            }
+
+            const mobileNav = document.getElementById('mobile-nav');
+            if (mobileNav && mobileNav.open && !mobileNav.contains(target)) {
+              mobileNav.open = false;
+            }
+          });
+
+          function bindAudioEvents() {
+            const audio = document.getElementById('jazz-audio');
+            if (!audio || audio.dataset.bound === 'true') return;
+            audio.dataset.bound = 'true';
+            audio.addEventListener('play', syncPlayerUI);
+            audio.addEventListener('pause', syncPlayerUI);
+            audio.addEventListener('timeupdate', syncPlayerUI);
+            audio.addEventListener('loadedmetadata', syncPlayerUI);
+          }
+
+          bindAudioEvents();
+          syncPlayerUI();
+
+          document.addEventListener('astro:page-load', () => {
+            bindAudioEvents();
+            syncPlayerUI();
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

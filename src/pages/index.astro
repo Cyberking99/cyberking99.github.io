@@ -1,0 +1,27 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, projects } = PORTFOLIO;
+const featured = projects.filter((p) => p.featured);
+---
+
+<BaseLayout title={`${profile.name} | ${profile.role}`} currentPath="/">
+  <section class="section" aria-label="Introduction">
+    <div class="intro-prose">
+      {profile.homeBio.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+    <p class="section-more">
+      <a href="/about" class="prose-link">More about me →</a>
+    </p>
+  </section>
+
+  <section class="section" aria-labelledby="selected-work-heading">
+    <div class="section-row">
+      <h2 class="section-heading" id="selected-work-heading">Selected work</h2>
+      <a href="/work" class="subtle-link">All projects →</a>
+    </div>
+    <ProjectList projects={featured} />
+  </section>
+</BaseLayout>

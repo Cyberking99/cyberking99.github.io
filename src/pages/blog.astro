@@ -1,0 +1,106 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, writing } = PORTFOLIO;
+---
+
+<BaseLayout title={`Blog | ${profile.name}`} currentPath="/blog">
+  <section class="section" aria-labelledby="blog-heading">
+    <h1 class="page-heading" id="blog-heading">Blog</h1>
+    <p class="page-intro">Notes on Ethereum protocols, Rust &amp; Go systems, and Web3 infrastructure.</p>
+
+    <ul class="writing-list">
+      {writing.map((post) => (
+        <li>
+          <button
+            type="button"
+            class="writing-btn"
+            data-post-trigger={post.id}
+            data-post={JSON.stringify(post)}
+          >
+            <div class="writing-meta-col">
+              <span class="writing-title">{post.title}</span>
+              <p class="writing-summary">{post.summary}</p>
+            </div>
+            <span class="writing-date">{post.date}</span>
+          </button>
+        </li>
+      ))}
+    </ul>
+  </section>
+
+  <div class="modal-backdrop" id="blog-modal-backdrop" hidden>
+    <div
+      class="modal"
+      id="blog-modal"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="blog-modal-title"
+      tabindex="-1"
+    >
+      <div class="modal-top">
+        <span class="modal-meta" id="blog-modal-meta"></span>
+        <button type="button" class="plain-btn" id="blog-modal-close" aria-label="Close dialog">
+          Close
+        </button>
+      </div>
+      <div class="modal-body" id="blog-modal-body"></div>
+    </div>
+  </div>
+
+  <script>
+    function initBlogModal() {
+      const backdrop = document.getElementById('blog-modal-backdrop');
+      const modal = document.getElementById('blog-modal');
+      const meta = document.getElementById('blog-modal-meta');
+      const body = document.getElementById('blog-modal-body');
+      const closeBtn = document.getElementById('blog-modal-close');
+      if (!backdrop || !modal || !meta || !body || !closeBtn) return;
+
+      let lastTrigger: HTMLElement | null = null;
+
+      const escapeHtml = (str: string) =>
+        String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
+      const close = () => {
+        if (backdrop.hidden) return;
+        backdrop.hidden = true;
+        document.body.classList.remove('modal-open');
+        lastTrigger?.focus();
+      };
+
+      document.querySelectorAll<HTMLButtonElement>('[data-post-trigger]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const raw = btn.dataset.post;
+          if (!raw) return;
+          const post = JSON.parse(raw);
+          lastTrigger = btn;
+          meta.textContent = `Blog · ${post.date} · ${post.readTime}`;
+          body.innerHTML = `
+            <h2 id="blog-modal-title">${escapeHtml(post.title)}</h2>
+            ${post.body.map((p: string) => `<p>${escapeHtml(p)}</p>`).join('')}
+          `;
+          backdrop.hidden = false;
+          document.body.classList.add('modal-open');
+          modal.focus();
+        });
+      });
+
+      closeBtn.addEventListener('click', close);
+      backdrop.addEventListener('click', (e) => {
+        if (e.target === backdrop) close();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && !backdrop.hidden) close();
+      });
+    }
+
+    document.addEventListener('astro:page-load', initBlogModal);
+  </script>
+</BaseLayout>

@@ -1,0 +1,34 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, skills } = PORTFOLIO;
+---
+
+<BaseLayout title={`About | ${profile.name}`} currentPath="/about">
+  <section class="section" aria-labelledby="about-heading">
+    <h1 class="page-heading" id="about-heading">About</h1>
+    <div class="intro-prose">
+      {profile.aboutBio.map((paragraph) => <p>{paragraph}</p>)}
+    </div>
+  </section>
+
+  <section class="section" aria-labelledby="now-heading">
+    <h2 class="section-heading" id="now-heading">Now</h2>
+    <ul class="bullet-list">
+      {profile.now.map((item) => <li>{item}</li>)}
+    </ul>
+  </section>
+
+  <section class="section" aria-labelledby="skills-heading">
+    <h2 class="section-heading" id="skills-heading">Stack</h2>
+    <dl class="skills-list">
+      {skills.map((s) => (
+        <div class="skill-row">
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</BaseLayout>

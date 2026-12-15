@@ -1,0 +1,44 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, experience, skills } = PORTFOLIO;
+---
+
+<BaseLayout title={`Experience | ${profile.name}`} currentPath="/experience">
+  <section class="section" aria-labelledby="experience-heading">
+    <h1 class="page-heading" id="experience-heading">Experience</h1>
+    <p class="page-intro">Teams, protocols, and systems I’ve worked on over the last 6+ years.</p>
+
+    <ol class="exp-list">
+      {experience.map((item) => (
+        <li class="exp-item">
+          <span class="exp-period">{item.period}</span>
+          <div>
+            <h2 class="exp-role">
+              {item.role} <span class="exp-company">— {item.company}</span>
+            </h2>
+            <p class="exp-summary">{item.summary}</p>
+            {item.highlights.length > 0 && (
+              <ul class="exp-highlights">
+                {item.highlights.map((h) => <li>{h}</li>)}
+              </ul>
+            )}
+          </div>
+        </li>
+      ))}
+    </ol>
+  </section>
+
+  <section class="section" aria-labelledby="skills-heading">
+    <h2 class="section-heading" id="skills-heading">Skills</h2>
+    <dl class="skills-list">
+      {skills.map((s) => (
+        <div class="skill-row">
+          <dt>{s.label}</dt>
+          <dd>{s.value}</dd>
+        </div>
+      ))}
+    </dl>
+  </section>
+</BaseLayout>

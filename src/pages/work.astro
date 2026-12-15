@@ -1,0 +1,17 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ProjectList from '../components/ProjectList.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, projects } = PORTFOLIO;
+---
+
+<BaseLayout title={`Work | ${profile.name}`} currentPath="/work">
+  <section class="section" aria-labelledby="work-heading">
+    <h1 class="page-heading" id="work-heading">Work</h1>
+    <p class="page-intro">
+      Protocols, indexers, CLI tools, and Web3 applications I’ve built or contributed to. Click any project for details.
+    </p>
+    <ProjectList projects={projects} />
+  </section>
+</BaseLayout>

@@ -1,0 +1,55 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { PORTFOLIO } from '../data/portfolio';
+
+const { profile, socials } = PORTFOLIO;
+---
+
+<BaseLayout title={`Contact | ${profile.name}`} currentPath="/contact">
+  <section class="section" aria-labelledby="contact-heading">
+    <h1 class="page-heading" id="contact-heading">Contact</h1>
+    <p class="page-intro">The fastest way to reach me is email. I’m also active on the links below.</p>
+
+    <div class="contact-page-list">
+      <div class="contact-row">
+        <span class="contact-label">Email</span>
+        <div class="email-row">
+          <a href={`mailto:${profile.email}`} class="prose-link">{profile.email}</a>
+          <button type="button" class="plain-btn" id="copy-email-btn" data-email={profile.email}>
+            Copy
+          </button>
+        </div>
+      </div>
+
+      {socials.map((s) => (
+        <div class="contact-row">
+          <span class="contact-label">{s.label}</span>
+          <a href={s.url} class="prose-link" target="_blank" rel="noopener noreferrer">
+            {s.handle} ↗
+          </a>
+        </div>
+      ))}
+    </div>
+  </section>
+
+  <script>
+    function initCopyEmail() {
+      const btn = document.getElementById('copy-email-btn');
+      if (!btn) return;
+      btn.addEventListener('click', async () => {
+        const email = btn.dataset.email || '';
+        try {
+          await navigator.clipboard.writeText(email);
+          btn.textContent = 'Copied';
+        } catch {
+          btn.textContent = 'Error';
+        }
+        setTimeout(() => {
+          btn.textContent = 'Copy';
+        }, 1800);
+      });
+    }
+
+    document.addEventListener('astro:page-load', initCopyEmail);
+  </script>
+</BaseLayout>

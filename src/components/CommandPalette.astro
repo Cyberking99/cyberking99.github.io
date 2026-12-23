@@ -1,0 +1,257 @@
+---
+import { PORTFOLIO } from '../data/portfolio';
+
+const index = {
+  pages: [
+    { title: 'Home', meta: '/', href: '/' },
+    { title: 'About', meta: '/about', href: '/about' },
+    { title: 'Work', meta: '/work', href: '/work' },
+    { title: 'Experience', meta: '/experience', href: '/experience' },
+    { title: 'Blog', meta: '/blog', href: '/blog' },
+    { title: 'Contact', meta: '/contact', href: '/contact' }
+  ],
+  work: PORTFOLIO.projects.map((p) => ({
+    title: p.title,
+    meta: p.attribution ? `${p.attribution} · ${p.year}` : p.year,
+    href: `/work/${p.id}`,
+    terms: `${p.summary} ${p.stack}`
+  })),
+  writing: PORTFOLIO.writing.map((w) => ({
+    title: w.title,
+    meta: w.date,
+    href: `/blog#${w.id}`,
+    terms: w.summary
+  }))
+};
+---
+
+<div class="palette-backdrop" id="palette-backdrop" hidden>
+  <div
+    class="palette"
+    role="dialog"
+    aria-modal="true"
+    aria-label="Search this site"
+  >
+    <input
+      type="text"
+      class="palette-input"
+      id="palette-input"
+      placeholder="Search pages, projects, writing…"
+      autocomplete="off"
+      spellcheck="false"
+      aria-controls="palette-results"
+    />
+    <div class="palette-results" id="palette-results" role="listbox"></div>
+    <div class="palette-hints">
+      <span>↑↓ move</span>
+      <span>↵ open</span>
+      <span>esc close</span>
+    </div>
+  </div>
+</div>
+
+<script type="application/json" id="palette-data" set:html={JSON.stringify(index)}></script>
+
+<script is:inline>
+  (function () {
+    if (window.__paletteBound) return;
+    window.__paletteBound = true;
+
+    var active = 0;
+    var matches = [];
+
+    function el(id) {
+      return document.getElementById(id);
+    }
+
+    function data() {
+      var node = el('palette-data');
+      if (!node) return { pages: [], work: [], writing: [] };
+      try {
+        return JSON.parse(node.textContent || '{}');
+      } catch {
+        return { pages: [], work: [], writing: [] };
+      }
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function filter(items, q) {
+      if (!q) return items;
+      return items.filter(function (item) {
+        return (item.title + ' ' + (item.meta || '') + ' ' + (item.terms || ''))
+          .toLowerCase()
+          .includes(q);
+      });
+    }
+
+    function render(q) {
+      var results = el('palette-results');
+      if (!results) return;
+
+      var d = data();
+      var groups = [
+        { label: 'Pages', items: filter(d.pages || [], q) },
+        { label: 'Work', items: filter(d.work || [], q) },
+        { label: 'Writing', items: filter(d.writing || [], q) }
+      ].filter(function (g) {
+        return g.items.length > 0;
+      });
+
+      matches = [];
+      groups.forEach(function (g) {
+        g.items.forEach(function (item) {
+          matches.push(item);
+        });
+      });
+
+      if (active >= matches.length) active = 0;
+
+      if (!matches.length) {
+        results.innerHTML = '<p class="palette-empty">No matches.</p>';
+        return;
+      }
+
+      var i = -1;
+      results.innerHTML = groups
+        .map(function (g) {
+          var rows = g.items
+            .map(function (item) {
+              i += 1;
+              return (
+                '<a class="palette-row' +
+                (i === active ? ' is-active" aria-selected="true"' : '"') +
+                ' role="option" href="' +
+                escapeHtml(item.href) +
+                '" data-index="' +
+                i +
+                '"><span class="palette-row-title">' +
+                escapeHtml(item.title) +
+                '</span><span class="palette-row-meta">' +
+                escapeHtml(item.meta || '') +
+                '</span></a>'
+              );
+            })
+            .join('');
+          return '<p class="palette-group">' + escapeHtml(g.label) + '</p>' + rows;
+        })
+        .join('');
+
+      var activeRow = results.querySelector('.is-active');
+      if (activeRow && activeRow.scrollIntoView) {
+        activeRow.scrollIntoView({ block: 'nearest' });
+      }
+    }
+
+    function open() {
+      var backdrop = el('palette-backdrop');
+      var input = el('palette-input');
+      if (!backdrop || !input) return;
+      backdrop.hidden = false;
+      document.body.classList.add('modal-open');
+      input.value = '';
+      active = 0;
+      render('');
+      input.focus();
+    }
+
+    function close() {
+      var backdrop = el('palette-backdrop');
+      if (!backdrop || backdrop.hidden) return;
+      backdrop.hidden = true;
+      document.body.classList.remove('modal-open');
+    }
+
+    function isOpen() {
+      var backdrop = el('palette-backdrop');
+      return Boolean(backdrop) && !backdrop.hidden;
+    }
+
+    document.addEventListener('keydown', function (event) {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k') {
+        event.preventDefault();
+        if (isOpen()) close();
+        else open();
+        return;
+      }
+
+      if (!isOpen()) return;
+
+      if (event.key === 'Escape') {
+        event.preventDefault();
+        close();
+        return;
+      }
+
+      if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
+        event.preventDefault();
+        if (!matches.length) return;
+        active =
+          event.key === 'ArrowDown'
+            ? (active + 1) % matches.length
+            : (active - 1 + matches.length) % matches.length;
+        var input = el('palette-input');
+        render(input ? input.value.trim().toLowerCase() : '');
+        return;
+      }
+
+      if (event.key === 'Enter') {
+        var target = matches[active];
+        if (target) {
+          event.preventDefault();
+          close();
+          window.location.href = target.href;
+        }
+      }
+    });
+
+    document.addEventListener('input', function (event) {
+      if (!(event.target instanceof Element) || event.target.id !== 'palette-input') return;
+      active = 0;
+      render(event.target.value.trim().toLowerCase());
+    });
+
+    document.addEventListener('click', function (event) {
+      var target = event.target;
+      if (!(target instanceof Element)) return;
+
+      if (target.closest('[data-palette-open]')) {
+        event.preventDefault();
+        open();
+        return;
+      }
+
+      if (target.closest('.palette-row')) {
+        close();
+        return;
+      }
+
+      var backdrop = el('palette-backdrop');
+      if (backdrop && target === backdrop) close();
+    });
+
+    document.addEventListener('mousemove', function (event) {
+      var target = event.target;
+      if (!(target instanceof Element)) return;
+      var row = target.closest('.palette-row');
+      if (!row) return;
+      var next = Number(row.getAttribute('data-index'));
+      if (Number.isNaN(next) || next === active) return;
+      active = next;
+      var input = el('palette-input');
+      render(input ? input.value.trim().toLowerCase() : '');
+    });
+
+    // Markup is swapped on navigation; close so no stale dialog lingers.
+    document.addEventListener('astro:page-load', function () {
+      close();
+    });
+  })();
+</script>

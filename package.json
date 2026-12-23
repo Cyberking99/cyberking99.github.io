@@ -9,6 +9,7 @@
     "preview": "astro preview --port 4321"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.8",
     "astro": "^5.7.0"
   }
 }

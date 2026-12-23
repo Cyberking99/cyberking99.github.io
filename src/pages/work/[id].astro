@@ -1,0 +1,110 @@
+---
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import { PORTFOLIO } from '../../data/portfolio';
+import type { Project } from '../../data/portfolio';
+
+export function getStaticPaths() {
+  const projects = PORTFOLIO.projects;
+  return projects.map((project, index) => ({
+    params: { id: project.id },
+    props: {
+      project,
+      index,
+      next: projects[(index + 1) % projects.length]
+    }
+  }));
+}
+
+interface Props {
+  project: Project;
+  index: number;
+  next: Project;
+}
+
+const { project, index, next } = Astro.props;
+const { profile } = PORTFOLIO;
+
+const caseNumber = String(index + 1).padStart(2, '0');
+const meta = [
+  { label: 'Role', value: project.role },
+  { label: 'Timeline', value: project.timeline },
+  { label: 'Team', value: project.team },
+  { label: 'Stack', value: project.stack }
+].filter((row) => Boolean(row.value));
+
+// Projects without written sections fall back to their short detail lines.
+const sections =
+  project.sections ?? [{ heading: 'Overview', body: project.details }];
+---
+
+<BaseLayout
+  title={`${project.title} | ${profile.name}`}
+  description={project.summary}
+  currentPath="/work"
+>
+  <article class="case">
+    <p class="case-back">
+      <a href="/work" class="subtle-link">← All work</a>
+    </p>
+
+    <header class="case-head">
+      <p class="case-eyebrow">Case study · {caseNumber}</p>
+      <h1 class="page-heading">{project.title}</h1>
+      <p class="case-summary">{project.summary}</p>
+
+      {(project.liveUrl || project.sourceUrl) && (
+        <p class="case-links">
+          {project.liveUrl && (
+            <a href={project.liveUrl} class="prose-link" target="_blank" rel="noopener noreferrer">
+              Visit ↗
+            </a>
+          )}
+          {project.sourceUrl && (
+            <a href={project.sourceUrl} class="prose-link" target="_blank" rel="noopener noreferrer">
+              GitHub ↗
+            </a>
+          )}
+        </p>
+      )}
+    </header>
+
+    {project.image && (
+      <figure class="case-hero">
+        <img src={project.image} alt={`${project.title} interface`} loading="lazy" decoding="async" />
+      </figure>
+    )}
+
+    <dl class="case-meta">
+      {meta.map((row) => (
+        <div class="case-meta-row">
+          <dt>{row.label}</dt>
+          <dd>{row.value}</dd>
+        </div>
+      ))}
+    </dl>
+
+    <div class="case-sections">
+      {sections.map((section, i) => (
+        <section class="case-section">
+          <h2 class="case-section-head">
+            <span class="case-section-num">{String(i + 1).padStart(2, '0')}</span>
+            <span class="case-section-title">{section.heading}</span>
+          </h2>
+          <div class="case-section-body">
+            {section.body.map((paragraph) => (
+              <p>{paragraph}</p>
+            ))}
+          </div>
+        </section>
+      ))}
+    </div>
+
+    <aside class="case-next" aria-label="Next project">
+      <p class="case-eyebrow">Next project</p>
+      <a href={`/work/${next.id}`} class="case-next-link">
+        {next.title} →
+      </a>
+      <p class="case-next-summary">{next.summary}</p>
+    </aside>
+  </article>
+</BaseLayout>

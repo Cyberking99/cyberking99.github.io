@@ -15,7 +15,7 @@ const { profile, socials } = PORTFOLIO;
         <span class="contact-label">Email</span>
         <div class="email-row">
           <a href={`mailto:${profile.email}`} class="prose-link">{profile.email}</a>
-          <button type="button" class="plain-btn" id="copy-email-btn" data-email={profile.email}>
+          <button type="button" class="copy-btn" data-copy={profile.email} aria-label="Copy email address">
             Copy
           </button>
         </div>
@@ -32,24 +32,4 @@ const { profile, socials } = PORTFOLIO;
     </div>
   </section>
 
-  <script>
-    function initCopyEmail() {
-      const btn = document.getElementById('copy-email-btn');
-      if (!btn) return;
-      btn.addEventListener('click', async () => {
-        const email = btn.dataset.email || '';
-        try {
-          await navigator.clipboard.writeText(email);
-          btn.textContent = 'Copied';
-        } catch {
-          btn.textContent = 'Error';
-        }
-        setTimeout(() => {
-          btn.textContent = 'Copy';
-        }, 1800);
-      });
-    }
-
-    document.addEventListener('astro:page-load', initCopyEmail);
-  </script>
 </BaseLayout>

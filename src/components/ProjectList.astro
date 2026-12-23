@@ -8,100 +8,29 @@ interface Props {
 const { projects } = Astro.props;
 ---
 
-<ul class="projects-list">
+<ul class="projects-grid">
   {projects.map((p) => (
     <li>
-      <button
-        type="button"
-        class="project-btn"
-        data-project-trigger={p.id}
-        data-project={JSON.stringify(p)}
-      >
-        <div class="project-top">
+      <a class="project-card" href={`/work/${p.id}`}>
+        {p.image ? (
+          <span class="project-thumb">
+            <img src={p.image} alt="" loading="lazy" decoding="async" />
+          </span>
+        ) : (
+          <span class="project-thumb project-thumb-fallback" aria-hidden="true">
+            <span class="project-thumb-title">{p.title}</span>
+            <span class="project-thumb-stack">{p.stack}</span>
+          </span>
+        )}
+
+        <span class="project-top">
           <span class="project-title">{p.title}</span>
-          <span class="project-year">{p.year}</span>
-        </div>
-        <p class="project-summary">{p.summary}</p>
-      </button>
+          <span class="project-year">
+            {p.attribution ? `${p.attribution} · ${p.year}` : p.year}
+          </span>
+        </span>
+        <span class="project-summary">{p.summary}</span>
+      </a>
     </li>
   ))}
 </ul>
-
-<div class="modal-backdrop" id="project-modal-backdrop" hidden>
-  <div
-    class="modal"
-    id="project-modal"
-    role="dialog"
-    aria-modal="true"
-    aria-labelledby="project-modal-title"
-    tabindex="-1"
-  >
-    <div class="modal-top">
-      <span class="modal-meta" id="project-modal-meta"></span>
-      <button type="button" class="plain-btn" id="project-modal-close" aria-label="Close dialog">
-        Close
-      </button>
-    </div>
-    <div class="modal-body" id="project-modal-body"></div>
-  </div>
-</div>
-
-<script>
-  function initProjectModal() {
-    const backdrop = document.getElementById('project-modal-backdrop');
-    const modal = document.getElementById('project-modal');
-    const meta = document.getElementById('project-modal-meta');
-    const body = document.getElementById('project-modal-body');
-    const closeBtn = document.getElementById('project-modal-close');
-    if (!backdrop || !modal || !meta || !body || !closeBtn) return;
-
-    let lastTrigger: HTMLElement | null = null;
-
-    const escapeHtml = (str: string) =>
-      String(str)
-        .replace(/&/g, '&amp;')
-        .replace(/</g, '&lt;')
-        .replace(/>/g, '&gt;')
-        .replace(/"/g, '&quot;')
-        .replace(/'/g, '&#39;');
-
-    const close = () => {
-      if (backdrop.hidden) return;
-      backdrop.hidden = true;
-      document.body.classList.remove('modal-open');
-      lastTrigger?.focus();
-    };
-
-    document.querySelectorAll<HTMLButtonElement>('[data-project-trigger]').forEach((btn) => {
-      btn.addEventListener('click', () => {
-        const raw = btn.dataset.project;
-        if (!raw) return;
-        const p = JSON.parse(raw);
-        lastTrigger = btn;
-        meta.textContent = `Project · ${p.year}`;
-        body.innerHTML = `
-          <h2 id="project-modal-title">${escapeHtml(p.title)}</h2>
-          <p class="modal-stack">${escapeHtml(p.stack)}</p>
-          ${p.details.map((d: string) => `<p>${escapeHtml(d)}</p>`).join('')}
-          <div class="modal-links">
-            ${p.liveUrl ? `<a href="${escapeHtml(p.liveUrl)}" class="prose-link" target="_blank" rel="noopener noreferrer">Visit ↗</a>` : ''}
-            ${p.sourceUrl ? `<a href="${escapeHtml(p.sourceUrl)}" class="prose-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ''}
-          </div>
-        `;
-        backdrop.hidden = false;
-        document.body.classList.add('modal-open');
-        modal.focus();
-      });
-    });
-
-    closeBtn.addEventListener('click', close);
-    backdrop.addEventListener('click', (e) => {
-      if (e.target === backdrop) close();
-    });
-    document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !backdrop.hidden) close();
-    });
-  }
-
-  document.addEventListener('astro:page-load', initProjectModal);
-</script>

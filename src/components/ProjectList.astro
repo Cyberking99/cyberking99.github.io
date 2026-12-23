@@ -85,7 +85,7 @@ const { projects } = Astro.props;
           ${p.details.map((d: string) => `<p>${escapeHtml(d)}</p>`).join('')}
           <div class="modal-links">
             ${p.liveUrl ? `<a href="${escapeHtml(p.liveUrl)}" class="prose-link" target="_blank" rel="noopener noreferrer">Visit ↗</a>` : ''}
-            <a href="${escapeHtml(p.sourceUrl)}" class="prose-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+            ${p.sourceUrl ? `<a href="${escapeHtml(p.sourceUrl)}" class="prose-link" target="_blank" rel="noopener noreferrer">GitHub ↗</a>` : ''}
           </div>
         `;
         backdrop.hidden = false;
